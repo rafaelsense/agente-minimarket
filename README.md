@@ -4,8 +4,13 @@ Agente con herramientas conectado a **Microsoft Foundry** (Azure AI Projects, SD
 
 Los productos viven en `data/productos.csv`. El agente **relee el CSV en cada consulta**, así que si editas el archivo (precios, stock, productos nuevos) el agente ve los cambios sin reiniciar nada. Las políticas, en cambio, se indexan en un vector store al crear el agente: si editas `data/politicas.md`, reindexa con `python src/actualizar_politicas.py` (sin recrear el agente).
 
+## Demo del Agente
+![Demo Agente de ventas minimarket](docs/demo-agente-venta.gif)
+
+
 ## Arquitectura
 
+![Demo Agente de ventas minimarket](docs/arquitectura.png)
 ```
 Usuario (terminal)
       │
