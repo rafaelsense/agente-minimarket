@@ -34,7 +34,7 @@ def buscar_productos(texto: str) -> str:
     if not encontrados:
         return f"No encontré productos que coincidan con '{texto}'."
     lineas = [
-        f"- {p['id']} | {p['nombre']} ({p['categoria']}) | ${p['precio']} | stock: {p['stock']}"
+        f"- {p['id']} | {p['nombre']} ({p['categoria']}) | S/ {float(p['precio']):.2f} | stock: {p['stock']}"
         for p in encontrados
     ]
     return "Productos encontrados:\n" + "\n".join(lineas)
@@ -49,7 +49,7 @@ def comprobar_stock(id_producto: str) -> str:
     for p in _leer_productos():
         if p["id"].upper() == id_producto:
             return (
-                f"{p['nombre']} ({p['id']}): precio ${p['precio']}, "
+                f"{p['nombre']} ({p['id']}): precio S/ {float(p['precio']):.2f}, "
                 f"stock disponible: {p['stock']} unidades."
             )
     return f"Error: no existe ningún producto con el ID '{id_producto}'."
@@ -85,9 +85,9 @@ def crear_pedido(items: str) -> str:
                 f"Stock insuficiente de {p['nombre']} ({pid}): pediste {cantidad} "
                 f"y solo hay {p['stock']} unidades. Pedido NO creado."
             )
-        subtotal = cantidad * int(p["precio"])
+        subtotal = cantidad * float(p["precio"])
         total += subtotal
-        detalle.append(f"{cantidad} x {p['nombre']} = ${subtotal}")
+        detalle.append(f"{cantidad} x {p['nombre']} = S/ {subtotal:.2f}")
 
     numero = datetime.now().strftime("%Y%m%d%H%M%S")
     nuevo = not PEDIDOS_CSV.exists()
@@ -95,5 +95,5 @@ def crear_pedido(items: str) -> str:
         w = csv.writer(f)
         if nuevo:
             w.writerow(["pedido", "fecha", "items", "total"])
-        w.writerow([numero, datetime.now().isoformat(timespec="seconds"), items, total])
-    return f"Pedido {numero} creado correctamente.\n" + "\n".join(detalle) + f"\nTotal: ${total}"
+        w.writerow([numero, datetime.now().isoformat(timespec="seconds"), items, f"{total:.2f}"])
+    return f"Pedido {numero} creado correctamente.\n" + "\n".join(detalle) + f"\nTotal: S/ {total:.2f}"

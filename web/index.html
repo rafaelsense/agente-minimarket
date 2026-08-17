@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minimarket · Asistente de ventas</title>
+<style>
+  :root {
+    --verde: #2e7d32;
+    --verde-oscuro: #1b5e20;
+    --naranja: #f9a825;
+    --fondo: #f4f6f4;
+    --panel: #ffffff;
+    --texto: #263238;
+    --gris: #90a4ae;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    display: flex; justify-content: center;
+    min-height: 100vh; padding: 24px 12px;
+  }
+  .app { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 16px; }
+
+  header {
+    background: linear-gradient(135deg, var(--verde), var(--verde-oscuro));
+    color: #fff; border-radius: 16px; padding: 20px 24px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 4px 14px rgba(27, 94, 32, .25);
+  }
+  header .logo {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: var(--naranja); display: flex; align-items: center;
+    justify-content: center; font-size: 26px;
+  }
+  header h1 { font-size: 1.3rem; }
+  header p { font-size: .85rem; opacity: .85; }
+
+  .sugerencias { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sugerencias button {
+    border: 1px solid var(--verde); color: var(--verde);
+    background: #fff; border-radius: 999px; padding: 6px 14px;
+    font-size: .8rem; cursor: pointer; transition: all .15s;
+  }
+  .sugerencias button:hover { background: var(--verde); color: #fff; }
+
+  #chat {
+    background: var(--panel); border-radius: 16px; padding: 18px;
+    min-height: 320px; max-height: 55vh; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  }
+  .msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; line-height: 1.45;
+         font-size: .92rem; white-space: pre-wrap; animation: aparecer .2s ease; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } }
+  .msg.usuario { align-self: flex-end; background: var(--verde); color: #fff;
+                 border-bottom-right-radius: 4px; }
+  .msg.agente { align-self: flex-start; background: #eceff1;
+                border-bottom-left-radius: 4px; }
+  .msg.error { align-self: flex-start; background: #ffebee; color: #b71c1c;
+               border: 1px solid #ef9a9a; }
+  .msg.escribiendo { align-self: flex-start; color: var(--gris); font-style: italic; }
+
+  form { display: flex; gap: 10px; }
+  input[type=text] {
+    flex: 1; border: 1px solid #cfd8dc; border-radius: 999px;
+    padding: 12px 18px; font-size: .95rem; outline: none;
+  }
+  input[type=text]:focus { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(46,125,50,.15); }
+  button.enviar {
+    background: var(--naranja); border: none; border-radius: 999px;
+    padding: 12px 22px; font-size: 1rem; cursor: pointer; transition: filter .15s;
+  }
+  button.enviar:hover { filter: brightness(1.08); }
+  button.enviar:disabled { opacity: .5; cursor: wait; }
+
+  footer { text-align: center; font-size: .75rem; color: var(--gris); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">🛒</div>
+    <div>
+      <h1>Minimarket · Asistente de ventas</h1>
+      <p>Consulta productos, stock, políticas y haz tu pedido</p>
+    </div>
+  </header>
+
+  <div class="sugerencias">
+    <button data-q="¿Qué bebidas tienes?">🥤 Bebidas</button>
+    <button data-q="¿Qué snacks hay disponibles?">🍪 Snacks</button>
+    <button data-q="¿Cuál es el horario de atención?">🕐 Horarios</button>
+    <button data-q="¿Puedo devolver un producto?">↩️ Devoluciones</button>
+    <button data-q="¿Tienen delivery?">🛵 Delivery</button>
+  </div>
+
+  <div id="chat">
+    <div class="msg agente">¡Hola! Bienvenido al minimarket. ¿Qué estás buscando hoy?</div>
+  </div>
+
+  <form id="form">
+    <input type="text" id="entrada" placeholder="Escribe tu mensaje..." autocomplete="off" required>
+    <button type="submit" class="enviar" id="btn">➤</button>
+  </form>
+
+  <footer>API local: http://localhost:8000/chat</footer>
+</div>
+
+<script>
+const API = "http://localhost:8000/chat";
+const chat = document.getElementById("chat");
+const form = document.getElementById("form");
+const entrada = document.getElementById("entrada");
+const btn = document.getElementById("btn");
+
+// El thread_id mantiene la memoria de la conversación entre mensajes.
+let threadId = localStorage.getItem("minimarket_thread_id") || null;
+
+function agregar(texto, clase) {
+  const div = document.createElement("div");
+  div.className = "msg " + clase;
+  div.textContent = texto;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+async function enviar(mensaje) {
+  agregar(mensaje, "usuario");
+  entrada.value = "";
+  btn.disabled = true;
+  const escribiendo = agregar("El agente está escribiendo...", "escribiendo");
+  try {
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensaje, thread_id: threadId }),
+    });
+    const data = await res.json();
+    escribiendo.remove();
+    if (!res.ok) {
+      agregar("Error: " + (data.detail || res.statusText), "error");
+    } else {
+      threadId = data.thread_id;
+      localStorage.setItem("minimarket_thread_id", threadId);
+      agregar(data.respuesta, "agente");
+    }
+  } catch (e) {
+    escribiendo.remove();
+    agregar("No pude conectar con la API. ¿Está corriendo uvicorn en el puerto 8000?", "error");
+  } finally {
+    btn.disabled = false;
+    entrada.focus();
+  }
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const mensaje = entrada.value.trim();
+  if (mensaje) enviar(mensaje);
+});
+
+document.querySelectorAll(".sugerencias button").forEach((b) =>
+  b.addEventListener("click", () => enviar(b.dataset.q))
+);
+</script>
+</body>
+</html>

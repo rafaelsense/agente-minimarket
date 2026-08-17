@@ -20,7 +20,7 @@ FunctionTool (local)   buscar_productos / comprobar_stock   FileSearchTool (RAG)
 data/productos.csv (lectura)   data/pedidos.csv (escritura)   data/politicas.md (indexado)
 ```
 
-Ver también `docs/arquitectura.png`.
+Ver también `docs/arquitectura.png`, una vista por capas estilo ArchiMate (negocio / aplicación / tecnología y datos) acorde al material del curso. La fuente editable es `docs/arquitectura.drawio`: se abre en https://app.diagrams.net/ (Archivo → Abrir) y desde ahí se exporta a PNG/SVG (Archivo → Exportar como).
 
 ## Requisitos
 
@@ -40,9 +40,17 @@ az login
 ## Uso
 
 ```bash
-python src/crear_agente.py      # UNA sola vez: imprime el AGENT_ID, cópialo en .env
+python src/crear_agente.py      # crea el agente (o lo actualiza si ya existe) y muestra el AGENT_ID
 python src/agente.py            # chat en terminal ('salir' para terminar)
 ```
+
+### Interfaz web (opcional)
+
+```bash
+uvicorn src.api:app --reload --port 8000
+```
+
+Luego abre **http://localhost:8000** en el navegador: la propia API sirve `web/index.html`. La documentación interactiva queda en `/docs`. El navegador conserva el `thread_id`, así que la conversación mantiene contexto entre mensajes.
 
 Ejemplo de conversación:
 
@@ -54,7 +62,7 @@ Agente: (usa comprobar_stock) ... stock: 0, te sugiere alternativas de snacks
 Tú: dame 2 Coca Cola y 1 pan de molde
 Agente: muestra el resumen con total y pide confirmación
 Tú: sí, confirma
-Agente: (usa crear_pedido) Pedido 20260815... creado. Total: $5500
+Agente: (usa crear_pedido) Pedido 20260815... creado. Total: S/ 15.50
 Tú: ¿puedo devolver la leche si viene mala?
 Agente: (usa File Search en políticas) ... perecederos solo con defecto de calidad: reposición o reembolso
 ```
@@ -85,11 +93,13 @@ y si ya no usas el proyecto, elimina el deployment del modelo y el proyecto desd
 ## Estructura
 
 ```
-src/crear_agente.py      crea el agente una vez: function tools + File Search (imprime AGENT_ID)
+src/crear_agente.py      crea el agente (idempotente: actualiza si ya existe) e imprime AGENT_ID
 src/agente.py            chat en terminal con memoria (un solo hilo)
 src/herramientas.py      function tools: buscar / stock / pedido (releen el CSV)
 src/eliminar_recursos.py borra agente, vector store y archivo en Foundry
 src/actualizar_politicas.py reindexa politicas.md sin recrear el agente
+src/api.py               API web FastAPI: POST /chat (mensaje + thread_id)
+web/index.html           interfaz web del chat (abre con la API activa)
 data/productos.csv       catálogo de prueba (publicable)
 data/politicas.md        políticas del minimarket indexadas con File Search
 docs/                    arquitectura, matriz de pruebas y ficha

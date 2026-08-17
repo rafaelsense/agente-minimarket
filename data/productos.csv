@@ -1,21 +1,21 @@
 id,nombre,categoria,precio,stock
-P001,Coca Cola 500ml,bebidas,1500,24
-P002,Agua mineral 600ml,bebidas,1000,30
-P003,Jugo de naranja 1L,bebidas,2200,12
-P004,Cerveza lata 350ml,bebidas,1800,18
-P005,Galletas de chocolate,snacks,1200,40
-P006,Papas fritas bolsa 150g,snacks,1600,25
-P007,Maní salado 200g,snacks,1900,0
-P008,Chocolate barra 100g,snacks,2100,15
-P009,Leche entera 1L,lacteos,1400,20
-P010,Yogur natural 500g,lacteos,2300,10
-P011,Queso fresco 250g,lacteos,3500,8
-P012,Mantequilla 125g,lacteos,2800,6
-P013,Pan de molde,panaderia,2500,14
-P014,Medialunas (pack x4),panaderia,2000,9
-P015,Galletas de arroz,panaderia,1700,11
-P016,Detergente 750ml,aseo,3900,7
-P017,Jabón de tocador,aseo,1100,22
-P018,Papel higiénico (pack x4),aseo,3200,16
-P019,Shampoo 400ml,aseo,4500,5
-P020,Esponja de cocina,aseo,900,35
+P001,Coca Cola 500ml,bebidas,3.50,24
+P002,Agua mineral 600ml,bebidas,2.00,30
+P003,Jugo de naranja 1L,bebidas,6.50,12
+P004,Cerveza lata 350ml,bebidas,5.50,18
+P005,Galletas de chocolate,snacks,1.00,40
+P006,Papas fritas bolsa 150g,snacks,4.50,25
+P007,Maní salado 200g,snacks,3.50,0
+P008,Chocolate barra 100g,snacks,6.00,15
+P009,Leche entera 1L,lacteos,4.80,20
+P010,Yogur natural 500g,lacteos,5.50,10
+P011,Queso fresco 250g,lacteos,12.00,8
+P012,Mantequilla 125g,lacteos,7.50,6
+P013,Pan de molde,panaderia,8.50,14
+P014,Medialunas (pack x4),panaderia,6.00,9
+P015,Galletas de arroz,panaderia,3.00,11
+P016,Detergente 750ml,aseo,14.00,7
+P017,Jabón de tocador,aseo,3.50,22
+P018,Papel higiénico (pack x4),aseo,10.00,16
+P019,Shampoo 400ml,aseo,18.00,5
+P020,Esponja de cocina,aseo,1.50,35

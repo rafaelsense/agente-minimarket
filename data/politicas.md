@@ -13,7 +13,7 @@
 
 ## Delivery
 - Cobertura dentro de un radio de 3 km desde la tienda.
-- Costo de envío: $1.500. Gratis en pedidos desde $15.000.
+- Costo de envío: S/ 3.00. Gratis en pedidos desde S/ 30.00.
 - Tiempo estimado de entrega: 30 a 45 minutos en horario de atención.
 - No se realizan envíos de bebidas alcohólicas después de las 20:00.
 
